@@ -1,0 +1,17 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+
+/hand-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=2592000
+
+/hand-assets/vision_bundle.mjs
+  Content-Type: text/javascript; charset=utf-8
+
+/music/christmas.mp3
+  Content-Type: audio/mpeg
+  Cache-Control: public, max-age=86400
+  Access-Control-Allow-Origin: *

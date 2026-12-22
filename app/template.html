@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b0a18">
+<title>普通圣诞树 · Merry Christmas</title>
+<meta name="description" content="用你的照片点亮一棵会旋转的圣诞树。张开手，展开回忆，轻轻一捏，看看那一刻。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23310f24'/%3E%3Cpath fill='%23ffe0a8' d='M32 3l3 7 8 1-6 6 1 7-6-4-6 4 1-7-6-6 8-1ZM32 23l13 15-6 0 12 13H13l12-13-6 0ZM29 52h6v7h-6z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 5Q6 4 7 4H9Q10 4 10 5V19Q10 20 9 20H7Q6 20 6 19ZM14 5Q14 4 15 4H17Q18 4 18 5V19Q18 20 17 20H15Q14 20 14 19Z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V6l11-2.7v12M9 9l11-2.7"/><ellipse cx="6" cy="18" rx="3" ry="2.4" transform="rotate(-18 6 18)"/><ellipse cx="17" cy="15.5" rx="3" ry="2.4" transform="rotate(-18 17 15.5)"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><path d="M8 8.6a4 4 0 1 1 6 3.5c-1.5.9-2 1.5-2 3M12 19h.01" stroke-width="2.1"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M3.5 9V5a1.5 1.5 0 0 1 1.5-1.5h4M15 3.5h4A1.5 1.5 0 0 1 20.5 5v4M3.5 15v4A1.5 1.5 0 0 0 5 20.5h4M15 20.5h4a1.5 1.5 0 0 0 1.5-1.5v-4"/></symbol>
+<symbol id="i-exit" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6M9 21v-6H3"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M13.5 4H5.3A2.3 2.3 0 0 0 3 6.3v12A2.3 2.3 0 0 0 5.3 20.6h13a2.3 2.3 0 0 0 2.3-2.3v-7M3 17l4.3-4.3a1.5 1.5 0 0 1 2.1 0l3 3 2.2-2.2a1.6 1.6 0 0 1 2.2 0l3.8 3.8M19 2v6m-3-3h6"/><circle cx="11.6" cy="8.9" r="1.4"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M8.1 12.5V4.6a1.6 1.6 0 0 1 3.2 0v6m0-6.3V3a1.6 1.6 0 0 1 3.2 0v7.7m0-5.4a1.6 1.6 0 0 1 3.2 0v6m0-3.8a1.6 1.6 0 0 1 3.2 0v7.2c0 4.4-2.8 7.4-7.4 7.4-3.2 0-5.1-1.4-6.7-3.8l-4.2-6a1.75 1.75 0 0 1 2.7-2.2l2.8 3.1z"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="m7.7 10.5 7.6-4m-7.6 7 7.6 4"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12m0-12L6 18"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-snow" viewBox="0 0 24 24">
+<path d="M12 1v22M8.7 3.5 12 6.7l3.3-3.2M8.7 20.5l3.3-3.2 3.3 3.2M2.47 6.5l19.06 11m-18-6.9 4.1-1.15-1.05-4.3m10.84 13.7-1.05-4.3 4.1-1.15M2.47 17.5l19.06-11m-18 6.9 4.1 1.15-1.05 4.3M17.42 5.15l-1.05 4.3 4.1 1.15"/></symbol>
+<symbol id="i-star" viewBox="0 0 20 24"><path stroke="none" fill="currentColor" d="M10 0C11.4 10 11.8 10.7 20 12 11.8 13.3 11.4 14 10 24 8.6 14 8.2 13.3 0 12 8.2 10.7 8.6 10 10 0Z"/></symbol>
+</defs></svg>
+<div id="world">
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="glow"></div>
+<canvas id="tree" aria-label="可互动的照片圣诞树。拖动旋转，轻点展开，展开后轻点照片查看大图。" role="button" tabindex="0"></canvas>
+<canvas id="snowfall" aria-hidden="true"></canvas>
+</div>
+<audio id="soundtrack" preload="none" loop playsinline></audio>
+<header>
+<h1 aria-label="普通圣诞树"><span lang="en">Merry Christmas</span><svg aria-hidden="true" viewBox="0 0 100 34"><path d="M1 29Q30 6 89 10M17 28Q46 10 89 10" fill="none" stroke="currentColor" stroke-width=".9"/><use href="#i-star" x="85" y="1" width="14" height="17"/></svg></h1>
+<nav aria-label="显示和声音">
+<button class="circle" id="save" title="下载 HTML 文件" aria-label="下载 HTML 文件" hidden><svg><use href="#i-save"/></svg></button>
+<button class="circle" id="snow" title="让雪落下来" aria-label="让雪落下来" aria-pressed="false"><svg><use href="#i-snow"/></svg></button>
+<button class="circle" id="music" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg><use href="#i-music"/></svg></button>
+<button class="circle" id="full" aria-label="进入全屏" title="进入全屏"><svg><use href="#i-full"/></svg></button>
+<button class="circle" id="help" aria-label="使用说明" title="使用说明"><svg><use href="#i-help"/></svg></button>
+</nav>
+</header>
+<div id="pointer" hidden></div>
+<div id="aimFrame" hidden></div>
+<button id="signature" title="收下小亿选的句子" aria-label="收下小亿选的句子"><svg aria-hidden="true"><use href="#i-star"/></svg>小亿</button>
+<footer>
+<button id="toggle"><i></i><span>拖动旋转，轻点展开</span><i></i></button>
+<div class="actions">
+<button class="pill gold" id="photos"><svg><use href="#i-add"/></svg><span>添加照片</span></button>
+<button class="pill" id="hands" aria-pressed="false"><svg><use href="#i-hand"/></svg><span>开启手势</span></button>
+<button class="pill gold" id="share" hidden><svg><use href="#i-share"/></svg><span>分享</span></button>
+<button class="pill gold" id="startOwn" hidden>我也做一棵</button>
+</div>
+</footer>
+<div id="opening" role="status" hidden><svg><use href="#i-star"/></svg>正在打开朋友的圣诞树…</div>
+<div id="linkError" hidden role="alert"><h2>暂时打不开这棵树</h2><p id="reason"></p><button class="pill" id="retry">重新加载</button></div>
+<input type="file" accept="image/*" multiple hidden id="files">
+<div id="drop" hidden>松开即可添加照片</div>
+<div id="notice" role="status" hidden></div>
+<dialog id="editor" aria-labelledby="editTitle">
+<button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+<h2 id="editTitle">我的照片 <small id="count">0 / 30</small></h2>
+<p>选 1–30 张照片，点亮你的圣诞树。</p>
+<div id="empty"><button id="choose"><svg><use href="#i-add"/></svg><b>选择照片</b><span>也可以将照片拖到这里</span></button></div>
+<div id="grid" hidden></div>
+<div class="row"><span id="privacy">照片只在本机处理</span><button id="clear" class="minor" hidden>全部移除</button></div>
+<div class="dialogActions"><button class="pill" id="more"><svg><use href="#i-plus"/></svg>继续添加</button><button class="pill gold" id="apply">点亮圣诞树</button></div>
+</dialog>
+<dialog id="wishCard" aria-label="小亿选给你的圣诞祝福" aria-describedby="wishText">
+<div id="wishGlow" aria-hidden="true"></div>
+<button class="close wishClose" aria-label="收起祝福"><svg><use href="#i-close"/></svg></button>
+<article class="wishPaper">
+<div class="goldFace" aria-hidden="true">
+<svg class="engraving" viewBox="0 0 680 396" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="inkGold" x1="0" y1="0" x2=".92" y2=".32"><stop stop-color="#6c350b"/><stop offset=".32" stop-color="#ce8d2f"/><stop offset=".7" stop-color="#713509"/><stop offset="1" stop-color="#c28831"/></linearGradient>
+  <linearGradient id="champagne" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9c3"/><stop offset=".5" stop-color="#ffe993"/><stop offset="1" stop-color="#bd7823"/></linearGradient>
+  <path id="pine" d="M0 0h2v-14l20 5-12-11 7 1-10-13 8 2-10-14 7 2-8-13 5 1-7-13 4 2-6-18-6 18 4-2-7 13 5-1-8 13 7-2-10 14 8-2-10 13 7-1-12 11 20-5V0Z" stroke="none"/>
+  <g id="trees"><use href="#pine" transform="translate(14 370) scale(.72)"/><use href="#pine" transform="translate(42 370) scale(1.24)"/><use href="#pine" transform="translate(72 373) scale(.76)"/><use href="#pine" transform="translate(94 355) scale(.82)"/><use href="#pine" transform="translate(123 357) scale(1.38)"/><use href="#pine" transform="translate(140 363) scale(.89)"/><use href="#pine" transform="translate(166 366) scale(.73)"/><use href="#pine" transform="translate(191 365) scale(.94)"/><use href="#pine" transform="translate(211 365) scale(.55)"/><use href="#pine" transform="translate(227 369) scale(.66)"/></g>
+  <g id="charm"><path d="M0 0V52"/><circle cy="54" r="3.3" fill="none"/><path fill="url(#champagne)" d="M0 57 5 68 17 69 8 78 11 90 0 84 -11 90 -8 78 -17 69 -5 68Z"/><path stroke-width=".7" d="M0 57V75L17 69M0 75L-17 69M0 75L-11 90M0 75L11 90"/></g>
+ </defs>
+ <g stroke="#955315" stroke-width="1.25">
+  <use href="#charm" transform="translate(535 -6) scale(.83)"/>
+  <use href="#charm" transform="translate(582 0) scale(1.3)"/>
+  <use href="#charm" transform="translate(627 -21) scale(1.11)"/>
+ </g>
+ <g fill="url(#inkGold)" opacity=".48"><use href="#trees" transform="translate(110 149) scale(.56)"/><use href="#trees" transform="translate(65 85) scale(.72)"/></g>
+ <g fill="url(#inkGold)" opacity=".78"><use href="#trees"/></g>
+ <path d="M-10 356Q82 328 184 363T414 359Q295 388 134 411H0Z" stroke="#875116" stroke-width="1.5" fill="url(#champagne)"/>
+ <path d="M-12 337Q72 391 199 376T475 359Q376 360 302 409H-10Z" fill="url(#champagne)" stroke="#a0631c" stroke-width="1.4"/>
+ <path d="M-15 343Q72 399 199 380T485 360M-15 350Q73 405 199 384T485 360M-15 356Q76 410 199 388T485 360M-15 364Q76 413 199 392T485 360" stroke="#a0671f" opacity=".55" stroke-width=".8"/>
+ <g fill="#8e531a" stroke="none"><path d="M73 296l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM171 252l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM500 67l2 9 8 2-8 2-2 9-2-9-8-2 8-2z"/><circle cx="64" cy="266" r="2.5"/><circle cx="98" cy="293" r="2"/><circle cx="206" cy="289" r="3"/><circle cx="527" cy="104" r="2"/><circle cx="611" cy="64" r="2.5"/></g>
+</svg>
+<div class="foilSweep"></div>
+</div>
+<div class="glints" aria-hidden="true"><i style="left:0%;top:18%;--delay:-0.3s;--mag:0.95"></i><i style="left:23%;top:0%;--delay:-1.7s;--mag:0.57"></i><i style="left:73%;top:0%;--delay:-2.6s;--mag:1.12"></i><i style="left:100%;top:62%;--delay:-0.8s;--mag:1.16"></i><i style="left:45%;top:100%;--delay:-1.6s;--mag:1"></i><i style="left:92%;top:100%;--delay:-0.2s;--mag:0.7"></i><i style="left:17.95%;top:61.6%;--delay:-1.2s;--mag:0.46"></i><i style="left:88%;top:18%;--delay:-2.3s;--mag:0.51"></i><i style="left:94%;top:41%;--delay:-0.8s;--mag:0.4"></i><i style="left:9%;top:39%;--delay:-1.8s;--mag:0.34"></i></div>
+<div class="wishMerry" lang="en">Merry Christmas</div>
+<p id="wishText" aria-live="polite" aria-atomic="true"><span></span><span></span></p>
+<a id="wishCredit" title="查看原著" target="_blank" rel="noopener noreferrer" hidden></a>
+<div id="wishSign">小亿<svg viewBox="0 0 120 21" aria-hidden="true"><path d="M3 16Q53 3 91 10Q49 10 26 17Q64 11 101 16M108 15C94 4 106-2 109 7C120-3 120 7 108 15Z"/></svg></div>
+</article>
+<button id="wishAgain"><svg><use href="#i-star"/></svg>再读一句<svg><use href="#i-star"/></svg></button>
+</dialog>
+<dialog id="guide" aria-labelledby="howTitle">
+<button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+<h2 id="howTitle">玩转圣诞树</h2>
+<section><h3><svg><use href="#i-add"/></svg>放上你的照片</h3><p>添加 1–30 张照片，制作自己的圣诞树。拖动树身旋转，轻点展开。点照片放大，点空白处收回。</p></section>
+<section><h3><svg><use href="#i-hand"/></svg>隔空摘取照片</h3><p>开启手势并允许使用摄像头。手掌正对镜头，张开手掌展开照片，多指收拢变回圣诞树。用食指对准照片，看到金色外框后，拇指和食指轻轻捏合。松开两指，照片回到原位。</p></section>
+<section><h3><svg><use href="#i-star"/></svg>写给你的话</h3><p>竖起食指比「1」半秒，或轻点右下角的「小亿」，随机读一句书里的话。轻点卡片上的出处，可以读到原文。</p></section>
+<section><h3><svg><use href="#i-music"/></svg>听一首圣诞歌</h3><p>轻点右上角的音符，播放 Mariah Carey 的《All I Want for Christmas Is You》。再点一下暂停。</p></section>
+<section><h3><svg><use href="#i-snow"/></svg>下一场雪</h3><p>伸出食指和中指比个「✌️」，保持半秒。放下手再比一次，雪就会慢慢停。也可以点右上角的雪花。</p></section>
+<section><h3><svg><use href="#i-share"/></svg>把这份回忆送给朋友</h3><p>点亮照片后，选「分享」，生成专属链接和二维码。朋友打开就能看。要撤销链接，请回到生成时的浏览器，打开「分享」里的分享记录。</p></section>
+<p class="privacy">你添加的照片只有在生成分享时才会加密上传。摄像头画面始终在本机处理。右上角的下载按钮可保存 HTML 文件。</p>
+<button class="pill gold wide close">知道了</button>
+</dialog>
+<dialog id="sharing" aria-labelledby="shareTitle">
+<button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+<h2 id="shareTitle">分享圣诞树</h2>
+<div id="compose">
+ <div id="sampleStack" aria-hidden="true"></div>
+ <p id="shareIntro"></p>
+ <div class="duration"><label for="lifetime">链接有效期</label><select id="lifetime"><option value="1">1 天</option><option value="7">7 天</option><option value="30" selected>30 天</option></select></div>
+ <p class="privacy">生成时会将照片压缩、加密后上传到 Cloudflare。任何拿到完整链接或二维码的人都能查看、保存和转发照片。</p>
+ <button class="pill gold wide" id="publish">生成专属链接和二维码</button>
+</div>
+<div id="published" hidden>
+ <img alt="这棵圣诞树的专属二维码" id="qrImage">
+ <p id="expires"></p>
+ <input id="shareUrl" aria-label="专属分享链接" readonly>
+ <div class="dialogActions"><button class="pill gold" id="copyLink">复制链接</button><button class="pill" id="saveQr">保存二维码</button></div>
+ <button class="minor" id="systemShare" hidden>发送给朋友</button>
+ <div class="row" id="linkOptions"><button class="minor" id="backToList">返回分享记录</button><button class="minor" id="revoke">撤销分享</button></div>
+ <div id="confirmBox" hidden><p>撤销后链接和二维码将失效，已打开或保存的照片仍可能被看到。</p><div class="row"><button class="minor" id="keep">保留分享</button><button class="minor" id="confirmRevoke">确认撤销</button></div></div>
+</div>
+<p id="shareStatus" role="status" hidden></p>
+<div id="history" hidden><h3>分享记录</h3><p class="privacy">仅在生成分享的浏览器里管理。清除浏览器数据会丢失撤销权限。</p><div id="records"></div></div>
+</dialog>
+<dialog id="exporter" aria-labelledby="exportTitle">
+<button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+<h2 id="exportTitle">保存这棵圣诞树</h2>
+<p>下载一个独立的 HTML 文件，里面包含你选的 <b id="howMany"></b> 张照片。收到文件的人可以浏览并保存这些照片。</p>
+<p>用浏览器打开就能互动，开启摄像头手势时需要联网。</p>
+<button class="pill gold wide" id="download"><svg><use href="#i-save"/></svg>下载 HTML 文件</button>
+</dialog>
+<dialog id="viewer" aria-label="照片浏览">
+<button class="circle close" aria-label="关闭大图"><svg><use href="#i-close"/></svg></button>
+<button class="circle step" id="prev" aria-label="上一张"><svg><use href="#i-arrow"/></svg></button>
+<div class="picture"><img alt="选中的照片" draggable="false"></div>
+<button class="circle step" id="next" aria-label="下一张"><svg><use href="#i-arrow"/></svg></button>
+<output id="slide"></output>
+</dialog>
+<noscript>请在浏览器中启用 JavaScript，点亮这棵圣诞树。</noscript>
+<script id="collection" type="application/json">[]</script>
+<script>/*CODE*/</script>
+</body>
+</html>

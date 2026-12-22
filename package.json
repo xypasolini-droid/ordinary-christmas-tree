@@ -1,0 +1,26 @@
+{
+  "name": "ordinary-christmas-tree",
+  "private": true,
+  "version": "1.0.0",
+  "description": "普通圣诞树 · 我就希望每个人每一天都是普通幸福的一天。",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "dev": "npm run build && wrangler d1 execute DB --local --file=schema.sql && wrangler dev --local",
+    "deploy": "npm test && wrangler deploy"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "0.10.32",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource/ma-shan-zheng": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "wrangler": "4.176.2"
+  },
+  "type": "commonjs"
+}

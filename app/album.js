@@ -17,7 +17,9 @@ const random=n=>crypto.getRandomValues(new Uint8Array(n))
 const toBytes=s=>new TextEncoder().encode(s)
 const params=(iv,id)=>({name:'AES-GCM',iv,additionalData:toBytes('twinkle-v1/'+id)})
 const keyFor=(bytes,usage)=>crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,[usage])
-export const shareLink=r=>base+'/?tree='+r.id+'#'+r.key
+// People using the original public site can still share the more accessible URL.
+const shareOrigin=base==='https://twinkle-christmas-tree.seatlink-lab-c2af1e.workers.dev'?LIVE_ORIGIN:base
+export const shareLink=r=>shareOrigin+'/?tree='+r.id+'#'+r.key
 const endpoint=id=>base+'/api/trees/'+id
 const budget=3460000
 async function jpeg(photo,max){
@@ -82,14 +84,14 @@ export async function revoke(record){
  const res=await fetch(endpoint(record.id),{method:'DELETE',headers:{'X-Tree-Owner':record.owner},credentials:'omit'})
  if(!res.ok||!(await res.json()).removed)throw Error('撤销失败，请稍后再试。')
 }
-export async function openAlbum(id,key){
- if(!/^[A-Za-z0-9_-]{22}$/.test(id)||!/^[A-Za-z0-9_-]{43}$/.test(key))throw Error('链接不完整，请重新扫描二维码或复制完整链接。')
- if(!crypto.subtle)throw Error('请用系统浏览器打开完整链接。')
- const response=await fetch(endpoint(id),{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout?.(60000)})
- if(response.status===404)throw Error('这个分享已过期、已撤销或不存在。')
- if(!response.ok)throw Error('暂时无法读取分享，请稍后重试。')
+export async function openAlbum({id,key,valid,progress,result}){
+ if(!valid)throw Error('链接可能在转发时被截断了。请重新识别原二维码，或复制完整链接，包括 # 后面的部分。')
+ if(!result)throw Error('请复制完整链接，用 Safari 或 Chrome 浏览器打开。')
+ const {payload,error}=await result
+ if(error)throw Error(error)
  try{
-  const {payload}=await response.json(),bytes=from64(payload)
+  progress('正在打开照片…')
+  const bytes=from64(payload)
   const raw=await crypto.subtle.decrypt(params(bytes.subarray(0,12),id),await keyFor(from64(key),'decrypt'),bytes.subarray(12))
   const view=new DataView(raw),count=view.getUint8(0)
   if(!count||count>30)throw Error()
@@ -100,7 +102,11 @@ export async function openAlbum(id,key){
    if(len<10||len>500000||view.getUint16(offset)!==0xffd8)throw Error()
    const url='data:image/jpeg;base64,'+to64(new Uint8Array(raw,offset,len))
    offset+=len
-   const img=new Image();img.src=url;await img.decode()
+   progress('正在点亮照片 '+(i+1)+' / '+count)
+   const img=new Image()
+   await new Promise((resolve,reject)=>{
+    img.onload=resolve;img.onerror=reject;img.src=url
+   })
    if(!img.naturalWidth||Math.max(img.naturalWidth,img.naturalHeight)>1440)throw Error()
    photos.push({url,w:img.naturalWidth,h:img.naturalHeight})
   }

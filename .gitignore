@@ -31,3 +31,5 @@ node_modules/
 *.mp3
 /hand-assets/*.task
 /wrangler.local.jsonc
+
+/pages/dist/

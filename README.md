@@ -4,7 +4,7 @@
 >
 > —— 小亿
 
-[打开普通圣诞树](https://twinkle-christmas-tree.seatlink-lab-c2af1e.workers.dev/)　·　[保存首页二维码](docs/qr.png)　·　[读这 36 句话和原著出处](docs/reading.md)
+[打开普通圣诞树](https://xiaoyi-tree.pages.dev/)　·　[原入口](https://twinkle-christmas-tree.seatlink-lab-c2af1e.workers.dev/)　·　[保存首页二维码](docs/qr.png)　·　[读这 36 句话和原著出处](docs/reading.md)
 
 ![挂着九幅圣诞插图的金色圣诞树](docs/tree.jpg)
 
@@ -28,7 +28,7 @@
 
 首页只用九张圣诞插图。你选择的照片先在浏览器内缩放，生成分享时才会加密上传。摄像头画面在本机处理。拿到完整链接或二维码的人都能看见分享的照片，转发前请确认收件人。
 
-要提前撤销分享，在生成链接的浏览器里打开「分享记录」。已经保存的照片、截图和 HTML 文件会留在接收人的设备上。
+要提前撤销分享，请用当时的浏览器回到生成链接时的网站，打开「分享记录」。两个入口使用同一份相册，撤销和到期对两个入口都生效。已经保存的照片、截图和 HTML 文件会留在接收人的设备上。
 
 ## 本地运行
 
@@ -54,6 +54,19 @@ npm run dev
 2. 在 `wrangler.jsonc` 里填入新库的 ID，设置自己的 Worker 名称与限流命名空间。全零的数据库 ID 是占位值。仓库不包含生产环境的登录凭据、数据库内容或用户分享记录。
 3. 用 `npx wrangler d1 execute DB --remote --file=schema.sql` 初始化新库。把 `SITE` 环境变量设为自己的 HTTPS 源地址，末尾不加斜线。独立 HTML 用它访问分享服务、手势资源和未嵌入的音乐。
 4. 准备好站点音乐，更新 `app/reading.json` 中指向本站的影印页链接。运行 `npm run deploy`，先测试再部署。网站首页地址变化后，重新生成首页二维码。
+
+### 可选的 Pages 入口
+
+朋友扫码时，Pages 会先加载精简的分享页。浏览器向当前网址请求照片，Pages 通过服务绑定读取原 Worker 上的相册。两个入口使用相同的到期时间和撤销状态。照片和完整分享链接都不属于构建产物。
+
+要启用这个入口，请把 `pages/wrangler.jsonc` 中的项目名和 `TREE` 绑定改为自己的 Pages 项目名和 Worker 名称。在同一个 Cloudflare 账户下创建对应的 Pages 项目，再在仓库根目录运行以下命令。
+
+```sh
+npm run build
+node pages/build.mjs
+cd pages
+npx wrangler pages deploy dist --branch=main
+```
 
 ## 文件位置
 

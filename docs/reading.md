@@ -35,7 +35,7 @@
 [斯特雷特《米夫林的玛丽·罗斯》 · 节译](https://www.gutenberg.org/cache/epub/22041/pg22041-images.html#:~:text=I%20can%20live%20as%20I%20choose)
 
 **11**　毁我誉我，不妨两任之。  
-[王贞仪《德风亭初集·自序》](https://twinkle-christmas-tree.seatlink-lab-c2af1e.workers.dev/wang-zhenyi.pdf#page=2)
+[王贞仪《德风亭初集·自序》](https://xiaoyi-tree.pages.dev/wang-zhenyi.pdf#page=2)
 
 **12**　女人该做什么，得由女人自己决定。  
 [密尔《妇女的屈从地位》 · 节译](https://www.gutenberg.org/cache/epub/27083/pg27083-images.html#:~:text=the%20question%20rests%20with%20women%20themselves)

@@ -13,14 +13,33 @@ export async function loadGuest(display){
  $('opening').hidden=false
  document.title='送给你的圣诞树 · Merry Christmas'
  try{
-  const key=location.hash.slice(1).split(/[?&]/)[0]
-  const photos=await openAlbum(shared.get('tree'),key)
+  const photos=await openAlbum(window.treeRequest)
   display(photos)
   document.body.classList.add('ready')
  }catch(e){
   $('linkError').hidden=false
   $('reason').textContent=/[\u4e00-\u9fff]/.test(e.message)?e.message:'网络连接失败，请重新加载。'
- }finally{$('opening').hidden=true}
+  if(window.treeRequest?.valid){
+   const button=$('copyGuest'),input=$('guestUrl')
+   button.hidden=false
+   button.onclick=async()=>{
+    const url=shareLink(window.treeRequest)
+    try{
+     await navigator.clipboard.writeText(url)
+     button.textContent='链接已复制'
+    }catch{
+     input.value=url;input.hidden=false;input.focus();input.select()
+     button.textContent='请长按下方链接复制'
+    }
+   }
+  }
+ }finally{
+  if(window.treeRequest){
+   clearTimeout(window.treeRequest.hint)
+   delete window.treeRequest.result
+  }
+  $('opening').hidden=true
+ }
 }
 const prefix='twinkle:share:'
 const when=ms=>new Date(ms).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})

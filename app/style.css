@@ -152,7 +152,11 @@ section p{margin:6px 0}
 #confirmBox p{text-align:left;margin:0 0 10px;font-size:13px}
 #systemShare{margin:10px 0 0;font-size:14px}
 #revoke,#confirmRevoke{color:#ffbcb7}
-#opening,#linkError{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);text-align:center;min-width:min(84vw,385px);color:#ffe4ac}
+#opening,#linkError{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:86vw;max-width:385px;color:#ffe4ac}
+#opening svg,#openingText,#openingHint{display:block}
+#openingHint,#reason{font-size:14px;line-height:1.75;color:#f5d8bd;margin:12px auto 0}
+#linkError .pill{padding:0 18px;min-height:44px}
+#guestUrl{display:block;width:100%;font-size:16px;margin-top:12px;padding:8px;border-radius:8px;user-select:text;-webkit-user-select:text}
 #opening svg{width:42px;height:46px;margin:0 auto 18px;animation:glimmer 1.1s infinite alternate}
 @keyframes glimmer{to{opacity:.55;transform:scale(.8)}}
 #retry{margin-top:18px}
@@ -233,3 +237,25 @@ body.guest:not(.ready) #hands{display:none}
 #music[aria-busy=true]{position:relative}
 #music[aria-busy=true]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid transparent;border-top-color:#ffe9aa;animation:audioWait 1.1s linear infinite}
 @keyframes audioWait{to{transform:rotate(360deg)}}
+
+/* WebViews without native dialog layout or dynamic viewport units. */
+dialog:not([open]),.no-motion-api #wishGlow{display:none!important}
+.dialog-shade{position:fixed;top:0;left:0;bottom:0;right:0;z-index:30;background:rgba(20,8,17,.78)}
+dialog.basic-dialog[open]{display:block;position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);margin:0;z-index:31;animation:none;overflow:auto}
+#viewer.basic-dialog[open]{display:flex;overflow:hidden}
+#wishCard.basic-dialog[open]{overflow:visible}
+@supports not (height:100dvh){
+  #wishCard{--cw:min(648px,calc(100vw - 36px),calc(155vh - 156px))}
+}
+@supports not (aspect-ratio:1){
+  .wishPaper{height:calc(var(--cw)*.58235)}
+}
+@supports not (inset:0){
+  #world,#sky,.glow,#tree,.glints,.goldFace:before,.foilSweep,.engraving{left:0;right:0}
+  #world,#sky,.glints,.goldFace:before,.foilSweep,.engraving{top:0;bottom:0}
+  .glow{left:50%;right:auto}
+  .goldFace{top:2.5px;right:2.5px;bottom:2.5px;left:2.5px}
+  .goldFace:after{top:2.5%;right:1.55%;bottom:2.5%;left:1.55%}
+  #opening,#linkError,#notice{left:50%}
+  #opening,#linkError{top:50%}
+}

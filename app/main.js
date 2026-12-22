@@ -1,3 +1,4 @@
+import './compat.js'
 import {createSnow} from './snow.js'
 import {setupWishes} from './wishes.js'
 import {setupSharing,guest,loadGuest} from './sharing.js'
@@ -7,9 +8,7 @@ import {setupPhotos} from './photos.js'
 import {startHands} from './hands.js'
 import homepage from '../demo/cards.json'
 
-const src=document.currentScript.textContent
 window.__handsOrigin = location.protocol==='file:' ? LIVE_ORIGIN : location.origin
-const template=BASE_TEMPLATE.replace('/*CODE*/',()=>src)
 const $=id=>document.getElementById(id),body=document.body
 const canvas=$('tree'),viewer=$('viewer'),picture=viewer.querySelector('.picture')
 const tree=createTree(canvas)
@@ -97,6 +96,8 @@ viewer.onclick=e=>{if(!e.target.closest('button,a'))hide()}
 if(guest){
  loadGuest(list=>{photos=list;tree.setPhotos(list);toggle(false)})
 }else{
+const src=document.currentScript.textContent
+const template=BASE_TEMPLATE.replace('/*CODE*/',()=>src)
 const changed=setupSharing()
 setupPhotos({
  template, embedded:JSON.parse($('collection').textContent),toast,
@@ -113,7 +114,7 @@ let drag,tapAllowed=false
 canvas.onpointerdown=e=>{
  if(!e.isPrimary||e.button!==0)return
  drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,moved:false}
- canvas.setPointerCapture(e.pointerId)
+ canvas.setPointerCapture?.(e.pointerId)
 }
 function pick(e){
  const b=canvas.getBoundingClientRect()
@@ -135,7 +136,7 @@ canvas.onpointerup=e=>{
  tapAllowed=!drag.moved;drag=null
 }
 canvas.onclick=e=>{
- if(!tapAllowed)return
+ if(!tapAllowed&&window.PointerEvent)return
  tapAllowed=false
  const which=expanded?pick(e):-1
  if(which>=0)show(which)

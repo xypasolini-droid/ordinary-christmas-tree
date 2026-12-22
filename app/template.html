@@ -7,6 +7,8 @@
 <title>普通圣诞树 · Merry Christmas</title>
 <meta name="description" content="用你的照片点亮一棵会旋转的圣诞树。张开手，展开回忆，轻轻一捏，看看那一刻。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23310f24'/%3E%3Cpath fill='%23ffe0a8' d='M32 3l3 7 8 1-6 6 1 7-6-4-6 4 1-7-6-6 8-1ZM32 23l13 15-6 0 12 13H13l12-13-6 0ZM29 52h6v7h-6z'/%3E%3C/svg%3E">
+<meta name="referrer" content="no-referrer">
+<script>/*REQUEST*/</script>
 <style>/*STYLE*/</style>
 </head>
 <body>
@@ -57,8 +59,18 @@
 <button class="pill gold" id="startOwn" hidden>我也做一棵</button>
 </div>
 </footer>
-<div id="opening" role="status" hidden><svg><use href="#i-star"/></svg>正在打开朋友的圣诞树…</div>
-<div id="linkError" hidden role="alert"><h2>暂时打不开这棵树</h2><p id="reason"></p><button class="pill" id="retry">重新加载</button></div>
+<div id="opening" role="status" hidden><svg><use href="#i-star"/></svg><span id="openingText">正在打开朋友的圣诞树…</span><small id="openingHint" hidden>加载较慢时，可以点右上角「…」在手机浏览器打开。</small></div>
+<script>
+if(window.treeRequest){
+ document.body.classList.add('guest')
+ document.getElementById('photos').hidden=true
+ document.getElementById('opening').hidden=false
+ window.treeRequest.hint=setTimeout(function(){
+  document.getElementById('openingHint').hidden=false
+ },8000)
+}
+</script>
+<div id="linkError" hidden role="alert"><h2>暂时打不开这棵树</h2><p id="reason"></p><button class="pill" id="retry">重新加载</button> <button class="pill" id="copyGuest" hidden>复制完整链接</button><input id="guestUrl" aria-label="完整分享链接" hidden readonly></div>
 <input type="file" accept="image/*" multiple hidden id="files">
 <div id="drop" hidden>松开即可添加照片</div>
 <div id="notice" role="status" hidden></div>

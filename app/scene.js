@@ -3,7 +3,8 @@ import * as THREE from 'three';
 const TAU = Math.PI * 2, sin = Math.sin, cos = Math.cos;
 const mix = (a,b,t) => a+(b-a)*t;
 const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
-const TILE = 256, COLUMNS = 8, PHOTO = 32;
+const mobile = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const TILE = mobile ? 128 : 256, COLUMNS = 8, PHOTO = 32;
 const white = '#fffce9', brass = '#e5ab5c';
 const light = ['#fffaf0','#ffcb79','#ff9745','#ffd6bd','#ff7662'];
 
@@ -11,6 +12,7 @@ function paint(texture, n, draw) {
   const ctx = texture.getContext('2d');
   ctx.save();
   ctx.translate((n%COLUMNS+.5)*TILE,(Math.floor(n/COLUMNS)+.5)*TILE);
+  ctx.scale(TILE/256,TILE/256);
   ctx.beginPath(); ctx.rect(-128,-128,256,256); ctx.clip();
   ctx.clearRect(-128,-128,256,256);
   draw(ctx);
@@ -135,22 +137,49 @@ function photoTile(map,n,img,ratio) {
 // The same projected quads are used for WebGL and canvas fallback. One texture
 // atlas and a single instanced draw per frame keep the light trails affordable.
 function makeRenderer(canvas,map){
-  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false});
-  if(!gl) {
-    const ctx=canvas.getContext('2d');
-    let scale=1;
-    return {fallback:true,resize(w,h,s){
-      canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);scale=s;
-    },draw(data,count){
-      ctx.resetTransform();ctx.clearRect(0,0,canvas.width,canvas.height);
-      for(let i=0;i<count*8;i+=8){
-        const k=data[i+6];
-        ctx.globalAlpha=data[i+7];
-        ctx.setTransform(data[i+2]*scale,data[i+3]*scale,data[i+4]*scale,data[i+5]*scale,data[i]*scale,data[i+1]*scale);
-        ctx.drawImage(map,k%8*TILE,(k>>3)*TILE,TILE,TILE,-.5,-.5,1,1);
-      }
-    },update(){},dispose(){}};
+  let gl;
+  try {
+    gl=canvas.getContext('webgl2',{alpha:true,antialias:false,premultipliedAlpha:true,depth:false,stencil:false});
+    if(gl) return makeWebGL(canvas,map,gl);
+  } catch {
+    // Some embedded browsers throw instead of returning null.
   }
+  return make2D(canvas,map,!!gl);
+}
+function make2D(target,map,hasGL){
+  // A canvas that has acquired WebGL cannot be rebound as 2D. Leave the
+  // original in place for layout and pointer events, draw just behind it.
+  const canvas=hasGL ? document.createElement('canvas') : target;
+  if(hasGL) {
+    canvas.setAttribute('aria-hidden','true');
+    canvas.style.cssText='position:absolute;pointer-events:none';
+    target.parentNode.insertBefore(canvas,target);
+    target.style.opacity='0';
+    target.width=target.height=1;
+  }
+  const ctx=canvas.getContext('2d');
+  let scale=1;
+  return {fallback:true,resize(w,h,s){
+    if(hasGL){
+      canvas.style.top=target.offsetTop+'px';
+      canvas.style.left=target.offsetLeft+'px';
+      canvas.style.width=w+'px';
+      canvas.style.height=h+'px';
+    }
+    canvas.width=Math.round(w*s);canvas.height=Math.round(h*s);scale=s;
+  },draw(data,count){
+    ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let i=0;i<count*8;i+=8){
+      const k=data[i+6];
+      ctx.globalAlpha=data[i+7];
+      ctx.setTransform(data[i+2]*scale,data[i+3]*scale,data[i+4]*scale,data[i+5]*scale,data[i]*scale,data[i+1]*scale);
+      ctx.drawImage(map,k%8*TILE,(k>>3)*TILE,TILE,TILE,-.5,-.5,1,1);
+    }
+  },update(){},dispose(){
+    if(hasGL){canvas.remove();target.style.opacity='';}
+  }};
+}
+function makeWebGL(canvas,map,gl){
   const renderer=new THREE.WebGLRenderer({canvas,context:gl,alpha:true,antialias:false,premultipliedAlpha:true});
   renderer.setClearColor(0,0);
   const geometry=new THREE.InstancedBufferGeometry();
@@ -217,8 +246,8 @@ function makeRenderer(canvas,map){
 export function createTree(canvas){
   let seed=428475;
   function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
-  const map=atlas(), renderer=makeRenderer(canvas,map);
-  const soft=renderer.fallback;
+  const map=atlas();
+  let renderer=makeRenderer(canvas,map), soft=renderer.fallback;
   const particles=[],ribbons=[],dust=[];
   const triangle = t => .034 + Math.pow(t,.93)*1.31 + .028*sin(t*TAU*5+.8);
   const sphere = t => Math.sqrt(Math.max(0,4*t*(1-t)));
@@ -300,12 +329,21 @@ export function createTree(canvas){
   function resize(){
     w=canvas.clientWidth || 1;
     h=canvas.clientHeight || 1;
-    pixels=Math.min(window.devicePixelRatio || 1, soft?1.4:2.3, Math.sqrt(4300000/(w*h)));
+    pixels=Math.min(window.devicePixelRatio || 1, soft?1.4:mobile?1.85:2.3, Math.sqrt((mobile?2000000:4300000)/(w*h)));
     unit=h/6.13;
     fit=Math.min(1,w/h*1.68);
     cloudFit=Math.min(1,w/h*.72);
-    renderer.resize(w,h,pixels);
+    try { renderer.resize(w,h,pixels); } catch (err) { fallback(err); }
   }
+  function fallback(err) {
+    if(soft) throw err;
+    soft=true;
+    try { renderer.dispose(); } catch {}
+    renderer=make2D(canvas,map,true);
+    resize();
+  }
+  function contextLost(){if(!dead && !soft) fallback();}
+  if(!soft)canvas.addEventListener('webglcontextlost',contextLost);
   const observer=new ResizeObserver(resize);
   observer.observe(canvas);resize();
 
@@ -337,7 +375,7 @@ export function createTree(canvas){
         for(let k=0;k<8;k++) sorted[n++]=data[j+k];
       }
     }
-    renderer.draw(sorted,count);
+    try { renderer.draw(sorted,count); } catch (err) { fallback(err); }
   }
 
   // A tilted perspective camera keeps the lowest coils visible through the tree.
@@ -460,6 +498,7 @@ export function createTree(canvas){
     if(dead)return;
     frame=requestAnimationFrame(tick);
     if(document.hidden || (soft&&lastTime&&time-lastTime<31))return;
+    if(!cards.length && document.body.classList.contains('guest') && !document.body.classList.contains('ready'))return;
     const dt=Math.max(0,Math.min(.065,(time-(lastTime||time))/1000));
     lastTime=time;
     const rest=motion.matches;
@@ -490,16 +529,29 @@ export function createTree(canvas){
       return {url,t,a,lean:.123*sin(i*8.31+.8),ratio:clamp(w/h || 1,.48,2.1),ready:false};
     });
     cards=list;
-    list.forEach((card,i)=>{
+    // Limit concurrent full-resolution decodes. Drop superseded queues when
+    // the album changes, and let the next image wait for the next frame.
+    let cursor=0;
+    function load(){
+      if(dead || list!==cards || cursor>=n)return;
+      const i=cursor++,card=list[i];
       const img=new Image();
+      function advance(){
+        img.onload=img.onerror=null;
+        if(!dead && list===cards && cursor<n)requestAnimationFrame(load);
+      }
       img.onload=()=>{
+        advance();
         if(dead || list!==cards)return;
         photoTile(map,i,img,card.ratio);
         card.ready=true;
         renderer.update();
       };
+      img.onerror=advance;
       img.src=card.url;
-    });
+    }
+    const parallel=Math.min(n,mobile?2:5);
+    for(let i=0;i<parallel;i++)load();
   }
   function pick(x,y,nearest=false) {
     let best=-1,score=Infinity;
@@ -541,6 +593,6 @@ export function createTree(canvas){
     rotate(radians){if(Number.isFinite(radians)){angle+=radians;touch=performance.now()+850}},
     point(i){const c=cards[i];return c&&Number.isFinite(c.x)?{x:c.x/w,y:c.y/h}:{x:.5,y:.5}},
     highlight(i){hidden=i},
-    destroy(){dead=true;cancelAnimationFrame(frame);observer.disconnect();renderer.dispose();map.width=map.height=1;cards=[]}
+    destroy(){dead=true;cancelAnimationFrame(frame);observer.disconnect();canvas.removeEventListener('webglcontextlost',contextLost);renderer.dispose();map.width=map.height=1;cards=[]}
   };
 }

@@ -1,0 +1,74 @@
+/* Snow court, behind the 3D tree and its foreground companions. */
+:root{background:#071426}
+#world{background:linear-gradient(#061224 2%,#233b60 71%,#607494 78%,#1a2e4a 100%)}
+#castle,#castle img,#veil,#companions,#hearts,#magic{display:block;position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#castle{transform:scale(1.062);will-change:transform}
+#castle img{object-fit:fill;filter:saturate(.87) brightness(.82)}
+#veil{background:linear-gradient(180deg,#0106168c,#0811290e 16%,#0000 51%,#07132a05 73%,#04112359 85%,#020a1adc),radial-gradient(ellipse at 50% 53%,#0311208a,transparent 59%)}
+#world:after{opacity:.025}
+#sky{opacity:.57}
+#tree{height:calc(100% - var(--bottom) - 38px);top:0}
+.glow{width:min(59vh,97vw);top:74%;bottom:auto;height:12%;background:radial-gradient(ellipse,#060e20bb 0%,#1b2845aa 26%,transparent 64%),radial-gradient(ellipse,#ffbd6080 19%,#ffa43d44 40%,transparent 72%)}
+#companions{transition:opacity .45s;--kit:min(25.5vh,25vw);--pup:min(18.8vh,17vw);--floor:calc(var(--bottom) + 9vh)}
+#wizard,#puppy{position:absolute;transform-origin:50% 100%;will-change:transform;pointer-events:none}
+#wizard{height:var(--kit);width:var(--kit);left:calc(50% - min(36.5vh,32vw) - var(--kit)*.5);bottom:var(--floor)}
+#puppy{height:var(--pup);width:var(--pup);right:calc(50% - min(31.4vh,32.5vw) - var(--pup)*.5);bottom:calc(var(--floor) + 2.9vh)}
+#wizard:before,#puppy:before{content:"";position:absolute;left:11%;bottom:-4.5%;height:11%;width:84%;background:radial-gradient(ellipse,#06111fdb,#152544aa 30%,transparent 70%);transform:rotate(-5deg)}
+#puppy:before{left:6%;width:89%;transform:rotate(5deg)}
+#wizard img,#puppy img{position:relative;display:block;height:100%;width:100%;object-fit:contain}
+#wizard img{clip-path:polygon(0 0,80% 0,80% 29%,85% 31%,88% 32%,90% 38%,100% 38%,100% 100%,0 100%)}
+#puppy img{filter:brightness(.91) drop-shadow(0 0 6px #b4d8ff25)}
+#wand{position:absolute;left:85.5%;bottom:66.6%;width:3%;margin-left:-1.5%;height:42.6%;transform-origin:50% 100%;transform:rotate(31deg);color:#ffe5a3;will-change:transform}
+.rod{position:absolute;inset:0;background:linear-gradient(90deg,#402315,#a95f22 26%,#f5cb75 50%,#8e471e 65%,#35190d);clip-path:polygon(36% 0,64% 0,82% 66%,100% 70%,84% 73%,100% 84%,81% 100%,19% 100%,0 84%,16% 73%,0 70%,18% 66%)}
+.rod:after{position:absolute;content:"";inset:67% 0 4%;background:repeating-linear-gradient(165deg,#df9a3f00 0 3px,#ffdc81 4px,#87542c 5px)}
+.spark,.spark:after{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);background:currentColor;border-radius:100%}
+.spark{width:128%;aspect-ratio:1;box-shadow:0 0 5px 2px white,0 0 12px 6px currentColor,0 0 27px 12px currentColor;animation:flicker 1.4s ease-in-out infinite alternate}
+.spark:after{content:"";width:480%;height:480%;clip-path:polygon(50% 0,56% 43%,100% 50%,56% 57%,50% 100%,44% 57%,0 50%,44% 43%);background:white}
+@keyframes flicker{from{opacity:.72;transform:translate(-50%,-50%) scale(.75)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.expanded #companions{opacity:.83}
+/* Photos come to the front when the branches open, including by the paws. */
+.expanded #tree{z-index:1}
+#magic,#snowfall,#hearts{z-index:2}
+.expanded #castle{filter:brightness(.68)}
+.guest:not(.ready) #companions,.guest:not(.ready) #magic{visibility:hidden}
+.guest:not(.ready) #veil{background:#071126ac}
+#opening,#linkError{text-shadow:0 2px 15px #041025}
+header h1{color:#ffe5ab;text-shadow:0 3px 13px #04112a,0 0 21px #ffbd5445}
+header .circle:not([aria-pressed=true]),footer .pill:not(.gold):not([aria-pressed=true]){background:#09182b99;border-color:#ffe6b559;box-shadow:inset 0 1px #fff1be15,0 1px 13px #020d232b}
+#love{color:#e0beff}
+#love:hover{box-shadow:0 0 18px #b67cff55,inset 0 0 16px #c593ff40}
+#toggle{color:#fff0ce;text-shadow:0 1px 3px #031022,0 0 12px #010817}
+#signature{color:#ffdfaccc;text-shadow:0 1px 5px #081527}
+#pointer.heartReady{background:#dba3ffb8;border-color:#fff;box-shadow:0 0 19px #ac55ff}
+#pointer.heartReady:before{background:conic-gradient(white var(--wishAngle),#dca9ff77 0)}
+dialog:not(#wishCard):not(#viewer){background:radial-gradient(ellipse at top left,#253858,#0c162a 79%)}
+dialog::backdrop,#viewer::backdrop,#wishCard::backdrop{background:#030d2390}
+#wishCredit{top:72%}
+#portraitAction{position:absolute;top:calc(env(safe-area-inset-top,0px) + 25px);left:var(--edge);background:#091526c9;padding:8px 14px;min-height:42px;color:#ffe7b8;border:1px solid #f1c78666;border-radius:24px;gap:7px;letter-spacing:.03em}
+#portraitAction svg{width:12px;height:16px}
+#portraitAction:disabled{opacity:.9}
+#portraitAction:disabled svg{animation:glimmer .7s alternate infinite}
+#viewer .picture[data-motion="done"],#viewer .picture[data-motion="paused"],#viewer .picture[data-motion="playing"]{cursor:pointer}
+@media(max-width:700px),(max-aspect-ratio:4/5){
+ #companions{--kit:min(22vh,35vw);--pup:min(16vh,28vw);--floor:calc(var(--bottom) + 9vh)}
+ #wizard{left:calc(19% - var(--kit)*.5)}
+ #puppy{right:calc(17.5% - var(--pup)*.5);bottom:calc(var(--floor) + 1.2vh)}
+ #tree{top:calc(42px + env(safe-area-inset-top,0px));height:calc(100% - var(--bottom) - 116px - env(safe-area-inset-top,0px))}
+ .glow{top:72%}
+ #toggle{font-size:12px;gap:8px}
+ .personal h1{font-size:min(6.6vw,31px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #companions{--kit:25vh;--pup:18vh;--floor:calc(var(--bottom) + 10vh)}
+ #tree{top:0;height:calc(100% - 42px)}
+ #wizard{left:calc(50% - 51vh)}
+ #puppy{right:calc(50% - 45vh)}
+ #toggle{left:2%;bottom:37%}
+ #portraitAction{top:10px}
+}
+@media(max-width:540px){#full{display:none}}
+@media(max-width:360px){
+ #toggle i{display:none}
+ .personal nav{gap:2px}
+ .personal nav .circle{width:28px;height:28px}
+}

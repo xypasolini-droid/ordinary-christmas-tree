@@ -221,8 +221,6 @@ body.guest:not(.ready) #hands{display:none}
 .wishMerry{position:absolute;left:6.5%;top:8.2%;transform:rotate(-4deg);font:calc(var(--cw)*.076)/1.3 Christmas,cursive;color:#6e370b;text-shadow:0 1px 0 #fff3ae,0 -1px 0 #914b15}
 #wishText{position:absolute;left:4%;right:4%;top:32%;height:34%;display:flex;flex-flow:column;justify-content:center;align-items:center;margin:0;color:#482100;line-height:1.71;font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif;font-weight:600;font-size:calc(var(--cw)*.047);letter-spacing:.03em;text-shadow:0 1px .5px #fffcd6b8;text-align:center}
 #wishText span{display:block;white-space:nowrap;max-width:100%}
-#wishSign{display:inline-block;position:absolute;transform:rotate(-6deg);font:calc(var(--cw)*.046)/1 YiSignature,"Kaiti SC",cursive;color:#713409;right:8.3%;bottom:11.6%;letter-spacing:.055em;text-shadow:0 1px 0 #fff4b6}
-#wishSign svg{position:absolute;left:-10%;bottom:-21%;width:126%;height:auto;stroke-width:1.5}
 #wishCredit{position:absolute;right:8%;top:66.5%;white-space:nowrap;text-decoration:none;font:500 calc(var(--cw)*.027)/1.35 "Songti SC","STSong","SimSun",serif;color:#643109;letter-spacing:.03em}
 #wishAgain{white-space:nowrap;display:flex;margin:17px auto 0;color:#ffe9bc;letter-spacing:.11em;font-size:14px;text-shadow:0 1px 7px #1e0c15;line-height:42px;gap:11px;position:relative;z-index:1}
 #wishAgain svg{width:10px;height:13px}

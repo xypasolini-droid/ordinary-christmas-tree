@@ -1,4 +1,7 @@
 import './compat.js'
+import {createHearts} from './hearts.js'
+import {createPortrait} from './portrait.js'
+import {createCourtyard} from './courtyard.js'
 import {createSnow} from './snow.js'
 import {setupWishes} from './wishes.js'
 import {setupSharing,guest,loadGuest} from './sharing.js'
@@ -15,8 +18,35 @@ const tree=createTree(canvas)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 winter($('sky'))
 const snowfall=createSnow($('snowfall'))
+const hearts=createHearts($('hearts'))
+const court=createCourtyard(tree)
+const portraitButton=$('portraitAction')
+const portrait=createPortrait(picture,state=>{
+ const captions={loading:'正在唤醒照片…',playing:'显示原图',done:'再动一次',error:'重试人像动画'}
+ portraitButton.hidden=!captions[state]
+ portraitButton.disabled=state==='loading'
+ portraitButton.querySelector('span').textContent=captions[state]||''
+ picture.dataset.motion=state
+})
+function replay(){
+ if(picture.dataset.motion==='playing'){
+  portrait.stop()
+  picture.dataset.motion='paused'
+  portraitButton.hidden=false
+  portraitButton.querySelector('span').textContent='再动一次'
+ }else if(picture.dataset.motion==='paused')portrait.play(picture.querySelector('img'))
+ else portrait.replay()
+}
+portraitButton.onclick=replay
+function rainHearts(){
+ court.spell('heart')
+ hearts.cast()
+}
+$('love').onclick=rainHearts
+window.addEventListener('pagehide',()=>{hearts.stop();portrait.stop()})
 let snowing=false
 function toggleSnow(){
+ court.spell('snow')
  snowing=!snowing
  snowfall.setEnabled(snowing)
  const button=$('snow')
@@ -36,6 +66,7 @@ function openWish(){
  $('pointer').hidden=true
  $('pointer').classList.remove('pointing')
  $('notice').hidden=true
+ court.spell('wish')
  displayWish()
 }
 $('signature').onclick=openWish
@@ -44,12 +75,13 @@ function toast(text,duration=2700){
  $('notice').hidden=false;$('notice').textContent=text
  noticeTimer=setTimeout(()=>$('notice').hidden=true,duration)
 }
-function toggle(value){
+function toggle(value,spell=true){
  if(value)$('notice').hidden=true
  else clearAim()
+ if(spell&&expanded!==!!value)court.spell(value?'open':'close')
  expanded=!!value
  tree.setExpanded(expanded);body.classList.toggle('expanded',expanded)
- tip.textContent=hands?(expanded?'食指对准金框，捏合放大':'张掌展开 · 比 1 收祝福 · 比 V 下雪'):(expanded?'轻点照片查看，点空白处收起':'拖动旋转，轻点展开')
+ tip.textContent=hands?(expanded?'食指对准金框，捏合放大':'张掌展开 · 1 祝福 · V 飘雪 · 比心落爱心'):(expanded?'轻点照片查看，点空白处收起':'拖动旋转，轻点展开')
  $('toggle').setAttribute('aria-label',expanded?'收起照片':'展开照片')
 }
 function centerOf(i){
@@ -57,6 +89,7 @@ function centerOf(i){
  return 'translate('+(b.left+b.width*x-innerWidth/2)+'px,'+(b.top+b.height*y-innerHeight/2)+'px) scale(.095) rotate(8deg)'
 }
 function finishView(){
+ portrait.stop()
  anim?.cancel();anim=null;tree.highlight(-1);index=-1;closing=false;holding=false
  if(viewer.open)viewer.close()
 }
@@ -80,6 +113,8 @@ function show(i,hand=false){
  $('slide').textContent=(index+1)+' / '+photos.length
  $('prev').hidden=$('next').hidden=photos.length<2
  if(first)viewer.showModal()
+ if(photos!==homepage)portrait.play(img)
+ else portrait.stop()
  anim=picture.animate([{transform:first?centerOf(i):'scale(.96) rotate(-2deg)',opacity:first?.56:.2},{transform:'rotate(-1.5deg)',opacity:1}],{duration:reduced.matches?1:first?335:180,easing:'cubic-bezier(.17,.78,.22,1)'})
 }
 const step=n=>show((index+n+photos.length)%photos.length)
@@ -92,7 +127,11 @@ viewer.addEventListener('touchend',e=>{
  const d=e.changedTouches[0].clientX-swipe
  if(Math.abs(d)>42&&photos.length>1){if(e.cancelable)e.preventDefault();step(d>0?-1:1)}
 },{passive:false})
-viewer.onclick=e=>{if(!e.target.closest('button,a'))hide()}
+viewer.onclick=e=>{
+ if(e.target.closest('button,a'))return
+ if(picture.contains(e.target)&&['done','paused','playing','error'].includes(picture.dataset.motion)){replay();return}
+ hide()
+}
 if(guest){
  loadGuest(list=>{photos=list;tree.setPhotos(list);toggle(false)})
 }else{
@@ -179,7 +218,19 @@ function clearAim(){
  chosen=-1;tree.clearAim()
  $('aimFrame').hidden=true;$('pointer').classList.remove('onTarget')
 }
-function onHand({type,x,y,gap,pointing,wishProgress,victory,snowProgress}){
+function onHand({type,x,y,z,gap,tilt,pointing,wishProgress,victory,snowProgress,heartReady,heartProgress}){
+ if(type==='parallax'){court.view(x,z);return}
+ if(type==='move')court.point(x,y,tilt)
+ else if(type==='lost')court.rest()
+ else if(type==='pinch')court.spell('pinch')
+ if(type==='heart'){
+  if(document.querySelector('dialog[open]:not(#wishCard):not(#viewer)'))return
+  if($('wishCard').open)$('wishCard').close()
+  if(viewer.open)finishView()
+  $('notice').hidden=true;clearAim();pointer.hidden=true
+  rainHearts()
+  return
+ }
  if(type==='snow'){
   if(!document.querySelector('dialog[open]:not(#wishCard):not(#viewer)')){
    if($('wishCard').open)$('wishCard').close()
@@ -194,7 +245,7 @@ function onHand({type,x,y,gap,pointing,wishProgress,victory,snowProgress}){
   return
  }
  if(document.querySelector('dialog:not(#viewer)[open]')){pointer.hidden=true;clearAim();return}
- if(type==='lost'){pointer.hidden=true;pointer.classList.remove('pointing','snowReady')}
+ if(type==='lost'){pointer.hidden=true;pointer.classList.remove('pointing','snowReady','heartReady')}
  if(viewer.open&&!holding){clearAim();return}
  if(type==='move'){
   pointer.hidden=viewer.open
@@ -204,11 +255,12 @@ function onHand({type,x,y,gap,pointing,wishProgress,victory,snowProgress}){
   const u=.5+(x-.5)*Math.min(1.15,1.53*b.height/b.width)
   const v=.5+(y-.4)*.97
   pointer.style.left=b.left+b.width*u+'px';pointer.style.top=b.top+b.height*v+'px'
-  pointer.classList.toggle('pointing',!!(pointing||victory))
+  pointer.classList.toggle('pointing',!!(pointing||victory||heartReady))
+  pointer.classList.toggle('heartReady',!!heartReady)
   pointer.classList.toggle('snowReady',!!victory)
-  if(pointing||victory){
+  if(pointing||victory||heartReady){
    clearAim()
-   pointer.style.setProperty('--wishAngle',Math.round(360*((victory?snowProgress:wishProgress)||0))+'deg')
+   pointer.style.setProperty('--wishAngle',Math.round(360*((heartReady?heartProgress:victory?snowProgress:wishProgress)||0))+'deg')
    return
   }
   if(!expanded)return
@@ -220,18 +272,21 @@ function onHand({type,x,y,gap,pointing,wishProgress,victory,snowProgress}){
   box.style.width=(target.width+12)+'px';box.style.height=(target.height+12)+'px'
   box.style.transform='translate(-50%,-50%) rotate('+target.tilt+'rad)'
   pointer.classList.add('onTarget')
- }else if(type==='open')toggle(true)
- else if(type==='lost'||type==='close'){if(holding)hide();toggle(false)}
+ }else if(type==='open'||type==='close'){
+  if(holding&&type==='close')hide()
+  court.spell(type);toggle(type==='open',false)
+ }else if(type==='lost'){if(holding)hide();toggle(false,false)}
  else if(type==='pinch'){
-  if(!expanded){toggle(true);toast('先对准照片，看到金框后再捏合',1650);return}
+  if(!expanded){toggle(true,false);toast('先对准照片，看到金框后再捏合',1650);return}
   if(chosen>=0&&performance.now()-lastAim<240){
    const hit=chosen;clearAim();pointer.hidden=true;show(hit,true)
   }else toast('请松开两指，食指对准照片出现的金框后再捏合',1900)
  }else if(type==='release'&&holding)hide()
 }
 function stopHands(){
+ court.view(0,0);court.rest()
  clearAim()
- pointer.classList.remove('pointing','snowReady')
+ pointer.classList.remove('pointing','snowReady','heartReady')
  hands?.stop();hands=null
  if(holding)hide()
  pointer.hidden=true;label.textContent='开启手势';handBtn.setAttribute('aria-pressed','false')

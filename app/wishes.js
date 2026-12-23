@@ -70,7 +70,6 @@ export function setupWishes(){
    foil.getAnimations().forEach(a=>a.cancel())
    foil.animate([{transform:'translateX(-105%)'},{transform:'translateX(106%)',offset:.48},{transform:'translateX(106%)'}],{duration:4100,iterations:Infinity,easing:'ease-in-out'})
    el('wishText').animate([{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'none'}],{duration:510,easing:'ease-out'})
-   el('wishSign').animate([{opacity:0,transform:'translateY(4px) rotate(-6deg)'},{opacity:1,transform:'rotate(-6deg)'}],{duration:450,delay:290,fill:'backwards'})
   }
   if(el('hands').getAttribute('aria-pressed')==='true'){
    timer=setTimeout(()=>{if(card.open)card.close()},8000)

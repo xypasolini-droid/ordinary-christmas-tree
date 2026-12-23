@@ -100,6 +100,45 @@ function star(g) {
   }
   fire(g,light[0],56);
 }
+// Spruce tips, photographed from different angles by the virtual camera.
+// Draw individual needles once into the atlas, then arrange them in whorls.
+function fir(g,mode){
+ let seed=93+mode*451
+ const random=()=>((seed=seed*16807%2147483647)/2147483647)
+ const line=(x,y,u,v,w,col)=>{
+  g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
+ }
+ const shade=['#03151c','#0c2729','#133737','#16433e','#205350','#42655d','#869d91']
+ g.lineCap='round'
+ function stem(x,y,a,len,depth,light){
+  const ex=x+cos(a)*len,ey=y+sin(a)*len
+  line(x,y,ex,ey,depth*3+3,depth>0?'#11232a':'#0b2429')
+  if(depth>0){
+   for(let j=0;j<8;j++){
+    const t=.06+.11*j
+    for(const sign of [-1,1]){
+     const angle=a+sign*(.44+random()*.57)
+     stem(x+(ex-x)*t,y+(ey-y)*t,angle,len*(.34+random()*.14)*(1-.65*t),depth-1,light+random()*.9)
+    }
+   }
+   return
+  }
+  for(let j=0;j<18;j++){
+   const t=random(),u=x+(ex-x)*t,v=y+(ey-y)*t
+   const b=a+(random()-.5)*2.58,d=(7+random()*10)*(1-.4*t)
+   const tone=clamp(Math.floor(light+random()*3+(b<0?.85:0)),0,6)
+   line(u,v,u+cos(b)*d,v+sin(b)*d,1.45+random()*1.2,shade[tone])
+  }
+ }
+ g.scale(.94,1)
+ stem(-108,-10,.12,212,2,mode===0?-.6:mode===1?.2:.88)
+ if(mode===2){
+  for(let i=0;i<55;i++){
+   const x=random()*190-98,y=-32+random()*35+.09*x
+   dot(g,x,y,random()*2.3,'#a6c0cead')
+  }
+ }
+}
 function atlas(){
   const map=document.createElement('canvas');
   map.width=map.height=TILE*COLUMNS;
@@ -116,6 +155,10 @@ function atlas(){
   paint(map,25,g=>{g.fillStyle='#fff9db';g.fillRect(-127,-127,254,254)});
   paint(map,26,g=>{g.fillStyle=stops(g.createLinearGradient(0,-127,0,127),['#ffb25900','#ffae4629','#fffbd0','#ffae4629','#ffb25900']);g.fillRect(-127,-127,254,254)});
   paint(map,27,g=>{fire(g,'#371109');});
+  for(let i=0;i<3;i++)paint(map,28+i,g=>fir(g,i));
+  paint(map,31,g=>{
+    dot(g,0,0,120,stops(g.createRadialGradient(0,0,0,0,0,120),['#041016','#05151c','#0b2422ee','#0a232200']))
+  });
   return map;
 }
 
@@ -322,6 +365,17 @@ export function createTree(canvas){
     ribbons.push({path,weight,beaded,offset});
   }
 
+  const tips=[]
+  for(let row=0;row<25;row++){
+   const v=(row+.4)/25, count=Math.floor(9+v*28)
+   for(let i=0;i<count;i++){
+    const a=(i+rand()*.35)*TAU/count+row*1.77
+    const t=v+rand()*.022
+    const radius=triangle(t)*(.65+rand()*.21)
+    tips.push({a,t,radius,size:(.26+t*.39)*(.81+rand()*.38),type:28+Math.floor(rand()*2.45)})
+   }
+  }
+  let viewX=0,viewZ=0
   let w=1,h=1,pixels=1,fit=1,cloudFit=1,unit=1;
   let cards=[],aimed=-1,hidden=-1,expand=false,progress=0,angle=0,clock=0,touch=0;
   let frame,lastTime=0,dead=false;
@@ -330,7 +384,7 @@ export function createTree(canvas){
     w=canvas.clientWidth || 1;
     h=canvas.clientHeight || 1;
     pixels=Math.min(window.devicePixelRatio || 1, soft?1.4:mobile?1.85:2.3, Math.sqrt((mobile?2000000:4300000)/(w*h)));
-    unit=h/6.13;
+    unit=h/5.73;
     fit=Math.min(1,w/h*1.68);
     cloudFit=Math.min(1,w/h*.72);
     try { renderer.resize(w,h,pixels); } catch (err) { fallback(err); }
@@ -384,11 +438,29 @@ export function createTree(canvas){
   function project(x,y,z){
     const x1=(ca*x+sa*z)*kx, z1=(ca*z-sa*x)*kz;
     pz=tiltSin*y+tiltCos*z1;
-    scale=unit*distance/(distance-pz);
-    px=cx+scale*x1;
+    scale=unit*distance/(distance-pz-viewZ*.47);
+    px=cx+scale*(x1+viewX*pz*.09);
     py=cy-scale*(tiltCos*y-tiltSin*z1);
   }
 
+  function drawFir(){
+    const opacity=1-clamp(alpha*1.45,0,1)
+    if(opacity<.01)return
+    for(let j=0;j<32;j++){
+      const t=(j+.5)/32
+      project(0,1.76-4.04*t,0)
+      const s=triangle(t)*scale
+      quad(px,py,Math.max(.14*scale,s*2.3*kx),0,0,(.18+.43*t)*scale,31,opacity,pz-.18)
+    }
+    for(const tip of tips){
+      const {a,t,radius:r,type}=tip
+      const dir=sin(a+angle),face=cos(a+angle)
+      project(r*sin(a),1.78-3.92*t,r*cos(a))
+      const d=scale*tip.size
+      const u=d*dir*kx,v=d*(.36+.31*Math.abs(face))
+      quad(px,py,u,v,-v*.84,u*.63,type,opacity*(.93+.07*face),pz-.04)
+    }
+  }
   function drawParticles(){
     for(const p of particles){
       const {x,y,z,X,Y,Z,phase:a,rate,kind,s,o,halo}=p;
@@ -464,7 +536,7 @@ export function createTree(canvas){
       const {t,a,ratio,lean}=card;
       const r=triangle(t)+.17;
       project(r*sin(a),1.72-3.94*t,r*cos(a));
-      const face=cos(a+angle);
+      const face=cos(a+angle+viewX*.09);
       const orbit=i*2.39996323-angle*.66+1.2;
       const rho=n===1?0:Math.sqrt((i+.46)/n);
       const tx=cx+Math.min(w*.395,unit*3.19)*rho*cos(orbit);
@@ -497,7 +569,7 @@ export function createTree(canvas){
   function tick(time) {
     if(dead)return;
     frame=requestAnimationFrame(tick);
-    if(document.hidden || (soft&&lastTime&&time-lastTime<31))return;
+    if(document.hidden || (lastTime&&time-lastTime<((hidden>=0||document.querySelector('dialog[open]'))?78:(soft||mobile)?31:15)))return;
     if(!cards.length && document.body.classList.contains('guest') && !document.body.classList.contains('ready'))return;
     const dt=Math.max(0,Math.min(.065,(time-(lastTime||time))/1000));
     lastTime=time;
@@ -510,10 +582,11 @@ export function createTree(canvas){
     alpha=progress*progress*(3-2*progress);
     phase=4*alpha*(1-alpha);
     kx=mix(fit,cloudFit,alpha);kz=mix(1,.77,alpha);
-    cx=w*.5;cy=h*.5;
-    const az=angle+.25*phase;
+    cx=w*.5+viewX*Math.min(w*.037,h*.065);cy=h*(.488+.012*alpha);
+    const az=angle+.25*phase+viewX*.19;
     ca=cos(az);sa=sin(az);
     count=0;start.fill(-1);
+    drawFir();
     drawParticles();
     drawRibbons();
     drawCards();
@@ -568,6 +641,7 @@ export function createTree(canvas){
   tick(performance.now());
   return {
     setPhotos, pick,
+    view(x,z){viewX=x;viewZ=z},
     clearAim(){aimed=-1},
     aim(x,y,lock=false){
       if(!expand||alpha<.75){aimed=-1;return null}

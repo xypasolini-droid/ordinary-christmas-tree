@@ -159,7 +159,30 @@ export function setupPhotos({onChange,toast,template,embedded}){
    saveButton.disabled=false
   }
   if(!dialog.open)return
-  const embeddedTrack=track?template.replace('<audio id="soundtrack" ',()=>'<audio id="soundtrack" src="'+track+'" '):template
+  // Embed both orientations for a standalone, rotating offline album.
+  let exportTemplate=template
+  if(location.protocol!=='file:'){
+   saveButton.disabled=true;saveButton.textContent='正在装入城堡和小伙伴…'
+   try{
+    const paths=[...new Set(template.match(/\/scenery\/[a-z]+\.webp/g)||[])]
+    await Promise.all(paths.map(async path=>{
+     const response=await fetch(path,{signal:window.AbortSignal?.timeout?.(45000)})
+     if(!response.ok)throw Error()
+     const blob=await response.blob()
+     if(!blob.type.startsWith('image/'))throw Error()
+     const data=await new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob)
+     })
+     exportTemplate=exportTemplate.split(path).join(data)
+    }))
+   }catch{
+    saveButton.textContent='未能下载场景，点此重试';saveButton.disabled=false;return
+   }
+   saveButton.innerHTML=label;saveButton.disabled=false
+   if(!dialog.open)return
+  }
+  const embeddedTrack=track?exportTemplate.replace('<audio id="soundtrack" ',()=>'<audio id="soundtrack" src="'+track+'" '):exportTemplate
   const start='<script id="collection" type="application/json">'
   const i=embeddedTrack.indexOf(start)+start.length,j=embeddedTrack.indexOf('</script>',i)
   const json=JSON.stringify(current).replace(/</g,'\\u003c')

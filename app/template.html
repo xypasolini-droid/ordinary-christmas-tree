@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b0a18">
+<meta name="theme-color" content="#071426">
 <title>普通圣诞树 · Merry Christmas</title>
 <meta name="description" content="用你的照片点亮一棵会旋转的圣诞树。张开手，展开回忆，轻轻一捏，看看那一刻。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23310f24'/%3E%3Cpath fill='%23ffe0a8' d='M32 3l3 7 8 1-6 6 1 7-6-4-6 4 1-7-6-6 8-1ZM32 23l13 15-6 0 12 13H13l12-13-6 0ZM29 52h6v7h-6z'/%3E%3C/svg%3E">
@@ -31,16 +31,28 @@
 <symbol id="i-star" viewBox="0 0 20 24"><path stroke="none" fill="currentColor" d="M10 0C11.4 10 11.8 10.7 20 12 11.8 13.3 11.4 14 10 24 8.6 14 8.2 13.3 0 12 8.2 10.7 8.6 10 10 0Z"/></symbol>
 </defs></svg>
 <div id="world">
+<picture id="castle" aria-hidden="true"><source media="(max-aspect-ratio: 4/5)" srcset="__VERTICAL__"><img src="__WIDE__" alt="" fetchpriority="high" draggable="false"></picture>
+<div id="veil" aria-hidden="true"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="glow"></div>
 <canvas id="tree" aria-label="可互动的照片圣诞树。拖动旋转，轻点展开，展开后轻点照片查看大图。" role="button" tabindex="0"></canvas>
+<div id="companions">
+ <div id="wizard">
+  <div id="wand"><i class="rod"></i><i class="spark"></i></div>
+  <img src="__CAT__" alt="背对着你、身穿学院长袍的橘猫，正举起魔法棒" draggable="false">
+ </div>
+ <div id="puppy"><img src="__PUPPY__" alt="穿白色蕾丝裙的浅椒盐色雪纳瑞" draggable="false"></div>
+</div>
+<canvas id="magic" aria-hidden="true"></canvas>
 <canvas id="snowfall" aria-hidden="true"></canvas>
+<canvas id="hearts" aria-hidden="true"></canvas>
 </div>
 <audio id="soundtrack" preload="none" loop playsinline></audio>
 <header>
 <h1 aria-label="普通圣诞树"><span lang="en">Merry Christmas</span><svg aria-hidden="true" viewBox="0 0 100 34"><path d="M1 29Q30 6 89 10M17 28Q46 10 89 10" fill="none" stroke="currentColor" stroke-width=".9"/><use href="#i-star" x="85" y="1" width="14" height="17"/></svg></h1>
 <nav aria-label="显示和声音">
 <button class="circle" id="save" title="下载 HTML 文件" aria-label="下载 HTML 文件" hidden><svg><use href="#i-save"/></svg></button>
+<button class="circle" id="love" title="紫色爱心雨" aria-label="紫色爱心雨"><svg viewBox="0 0 24 24"><path d="M12 20.4 4.45 13C-2.1 6.3 6 0 11.6 6.2l.4.47.4-.47C18 0 26.1 6.3 19.55 13Z"/><path d="M5.6 9.1q.1-1.9 2-2.1" stroke-width="1.2"/></svg></button>
 <button class="circle" id="snow" title="让雪落下来" aria-label="让雪落下来" aria-pressed="false"><svg><use href="#i-snow"/></svg></button>
 <button class="circle" id="music" aria-label="播放音乐" title="播放音乐" aria-pressed="false"><svg><use href="#i-music"/></svg></button>
 <button class="circle" id="full" aria-label="进入全屏" title="进入全屏"><svg><use href="#i-full"/></svg></button>
@@ -83,7 +95,7 @@ if(window.treeRequest){
 <div class="row"><span id="privacy">照片只在本机处理</span><button id="clear" class="minor" hidden>全部移除</button></div>
 <div class="dialogActions"><button class="pill" id="more"><svg><use href="#i-plus"/></svg>继续添加</button><button class="pill gold" id="apply">点亮圣诞树</button></div>
 </dialog>
-<dialog id="wishCard" aria-label="小亿选给你的圣诞祝福" aria-describedby="wishText">
+<dialog id="wishCard" aria-label="来自书中的圣诞祝福" aria-describedby="wishText">
 <div id="wishGlow" aria-hidden="true"></div>
 <button class="close wishClose" aria-label="收起祝福"><svg><use href="#i-close"/></svg></button>
 <article class="wishPaper">
@@ -114,20 +126,22 @@ if(window.treeRequest){
 <div class="wishMerry" lang="en">Merry Christmas</div>
 <p id="wishText" aria-live="polite" aria-atomic="true"><span></span><span></span></p>
 <a id="wishCredit" title="查看原著" target="_blank" rel="noopener noreferrer" hidden></a>
-<div id="wishSign">小亿<svg viewBox="0 0 120 21" aria-hidden="true"><path d="M3 16Q53 3 91 10Q49 10 26 17Q64 11 101 16M108 15C94 4 106-2 109 7C120-3 120 7 108 15Z"/></svg></div>
 </article>
 <button id="wishAgain"><svg><use href="#i-star"/></svg>再读一句<svg><use href="#i-star"/></svg></button>
 </dialog>
 <dialog id="guide" aria-labelledby="howTitle">
 <button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
-<h2 id="howTitle">玩转圣诞树</h2>
+<h2 id="howTitle">城堡前的圣诞魔法</h2>
+<section><h3><svg><use href="#i-star"/></svg>会动的人像</h3><p>点开自己上传的照片，画面里的人会轻轻眨眼、微笑。再点照片可以重播。没有清晰人脸时会保留原图。</p></section>
+<section><h3><svg><use href="#i-hand"/></svg>和小猫一起施法</h3><p>点「开启手势」，让脸和手都出现在镜头里。左右移动身体、靠近镜头，看看小猫和城堡之间的距离变化。移动食指，小猫的魔法棒也会转动。</p></section>
+<section><h3><svg><use href="#i-star"/></svg>一场紫色爱心雨</h3><p>收起其余三指，拇指和食指交叉比心 🫰，保持半秒。也可以轻点右上角的爱心。</p></section>
 <section><h3><svg><use href="#i-add"/></svg>放上你的照片</h3><p>添加 1–30 张照片，制作自己的圣诞树。拖动树身旋转，轻点展开。点照片放大，点空白处收回。</p></section>
-<section><h3><svg><use href="#i-hand"/></svg>隔空摘取照片</h3><p>开启手势并允许使用摄像头。手掌正对镜头，张开手掌展开照片，多指收拢变回圣诞树。用食指对准照片，看到金色外框后，拇指和食指轻轻捏合。松开两指，照片回到原位。</p></section>
+<section><h3><svg><use href="#i-hand"/></svg>隔空摘取照片</h3><p>手掌正对镜头，张开手掌展开照片，多指收拢变回圣诞树。用食指对准照片，看到金色外框后，拇指和食指轻轻捏合。松开两指，照片回到原位。</p></section>
 <section><h3><svg><use href="#i-star"/></svg>写给你的话</h3><p>竖起食指比「1」半秒，或轻点右下角的「小亿」，随机读一句书里的话。轻点卡片上的出处，可以读到原文。</p></section>
 <section><h3><svg><use href="#i-music"/></svg>听一首圣诞歌</h3><p>轻点右上角的音符，播放 Mariah Carey 的《All I Want for Christmas Is You》。再点一下暂停。</p></section>
 <section><h3><svg><use href="#i-snow"/></svg>下一场雪</h3><p>伸出食指和中指比个「✌️」，保持半秒。放下手再比一次，雪就会慢慢停。也可以点右上角的雪花。</p></section>
 <section><h3><svg><use href="#i-share"/></svg>把这份回忆送给朋友</h3><p>点亮照片后，选「分享」，生成专属链接和二维码。朋友打开就能看。要撤销链接，请回到生成时的浏览器，打开「分享」里的分享记录。</p></section>
-<p class="privacy">你添加的照片只有在生成分享时才会加密上传。摄像头画面始终在本机处理。右上角的下载按钮可保存 HTML 文件。</p>
+<p class="privacy">你添加的照片只有在生成分享时才会加密上传。摄像头画面和人像动画只在本机处理。右上角的下载按钮可保存 HTML 文件。</p>
 <button class="pill gold wide close">知道了</button>
 </dialog>
 <dialog id="sharing" aria-labelledby="shareTitle">
@@ -156,7 +170,7 @@ if(window.treeRequest){
 <button class="circle close" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
 <h2 id="exportTitle">保存这棵圣诞树</h2>
 <p>下载一个独立的 HTML 文件，里面包含你选的 <b id="howMany"></b> 张照片。收到文件的人可以浏览并保存这些照片。</p>
-<p>用浏览器打开就能互动，开启摄像头手势时需要联网。</p>
+<p>用浏览器打开就能互动，首次使用手势或人像动画时需要联网加载识别模型。</p>
 <button class="pill gold wide" id="download"><svg><use href="#i-save"/></svg>下载 HTML 文件</button>
 </dialog>
 <dialog id="viewer" aria-label="照片浏览">
@@ -165,6 +179,7 @@ if(window.treeRequest){
 <div class="picture"><img alt="选中的照片" draggable="false"></div>
 <button class="circle step" id="next" aria-label="下一张"><svg><use href="#i-arrow"/></svg></button>
 <output id="slide"></output>
+<button id="portraitAction" class="minor" hidden><svg><use href="#i-star"/></svg><span aria-live="polite"></span></button>
 </dialog>
 <noscript>请在浏览器中启用 JavaScript，点亮这棵圣诞树。</noscript>
 <script id="collection" type="application/json">[]</script>

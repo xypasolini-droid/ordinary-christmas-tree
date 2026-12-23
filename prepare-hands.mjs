@@ -36,3 +36,20 @@ for(const variant of ['internal','nosimd_internal']){
     fs.copyFileSync(runtime+'/wasm/'+name,destination+'/'+name)
   }
 }
+
+const models=[
+ ['face_landmarker.task','face_landmarker/face_landmarker','64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'],
+ ['blaze_face_short_range.tflite','face_detector/blaze_face_short_range','b4578f35940bf5a1a655214a1cce5cab13eba73c1297cd78e1a04c2380b0152f']
+]
+for(const [file,dir,hash] of models){
+ const path='hand-assets/'+file
+ const matches=bytes=>createHash('sha256').update(bytes).digest('hex')===hash
+ if(!fs.existsSync(path)||!matches(fs.readFileSync(path))){
+  const res=await fetch('https://storage.googleapis.com/mediapipe-models/'+dir+'/float16/1/'+file,{signal:AbortSignal.timeout(120000)})
+  if(!res.ok)throw Error('无法下载模型 '+file)
+  const data=Buffer.from(await res.arrayBuffer())
+  if(!matches(data))throw Error('模型校验失败 '+file)
+  fs.writeFileSync(path,data)
+ }
+ fs.copyFileSync(path,destination+'/'+file)
+}

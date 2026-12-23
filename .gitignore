@@ -33,3 +33,9 @@ node_modules/
 /wrangler.local.jsonc
 
 /pages/dist/
+
+/hand-assets/*.tflite
+!demo/academy/wide.webp
+!demo/academy/vertical.webp
+!demo/academy/cat.webp
+!demo/academy/puppy.webp

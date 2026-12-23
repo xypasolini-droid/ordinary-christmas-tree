@@ -1,9 +1,9 @@
-// A single viewpoint drives the 3D fir, the castle and both companions.
+// A single viewpoint drives the 3D fir, the castle and the kitten.
 // The wand is hinged at the raised paw, with a separate trajectory per spell.
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
 export function createCourtyard(tree){
  const find=id=>document.getElementById(id)
- const world=find('world'),castle=find('castle'),cat=find('wizard'),dog=find('puppy')
+ const world=find('world'),castle=find('castle'),cat=find('wizard')
  const wand=find('wand'),canvas=find('magic'),ctx=canvas.getContext('2d')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let width=0,height=0,x=0,z=0,targetX=0,targetZ=0,heading=31,target=31
@@ -47,7 +47,6 @@ export function createCourtyard(tree){
   const catOffset=Math.max(offset*1.79,-cat.offsetLeft-catSize*.012)
   castle.style.transform='translate3d('+(-offset*.74)+'px,0,0) scale('+(1.062+z*.012*factor)+')'
   cat.style.transform='translate3d('+catOffset+'px,0,0) scale('+(1+z*.068*factor)+')'
-  dog.style.transform='translate3d('+(offset*.73)+'px,0,0) scale('+(1+z*.032*factor)+')'
   tree.view(x*factor,z*factor)
   let aim=target
   if(active){

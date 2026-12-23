@@ -11,12 +11,11 @@ const track = bundled ? file('static/music/christmas.mp3') : Buffer.alloc(4096,4
 
 const approvedArt={
   "cat": "4d5022a7f8639c5230d87a2a181ba954673e414276b6a62c26de1875cacfb032",
-  "puppy": "2915f89c66cdd18a65ea19ebcbd325e662f4b76c68a8c274c6a6e5275b5ac0bc",
   "wide": "6f82773a5417b6b9335e8d07d78fa61f3a689d0979b8dfd7553da222eb68c924",
   "vertical": "609944a75ee9a6926a4a9c3648fabc560c357966aa88b64b4ce6537fd1105e2a"
 }
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex')
-test('only the two castle views, kitten and schnauzer ship as scene assets',()=>{
+test('only the two castle views and kitten ship as scene assets',()=>{
   const paths=readdirSync('public',{recursive:true}).filter(v=>/\.(?:webp|jpe?g|png|heic)$/i.test(v))
   assert.deepEqual(paths.sort(),Object.keys(approvedArt).map(name=>'scenery/'+name+'.webp').sort())
   for(const [name,digest] of Object.entries(approvedArt)){
@@ -33,9 +32,10 @@ test('only the two castle views, kitten and schnauzer ship as scene assets',()=>
 
 test('the wand and effects are available on both sites and in local exports',()=>{
   for(const page of [html,portable,file('public/guest.html').toString()]){
-    for(const id of ['castle','wizard','puppy','wand','magic','hearts','portraitAction','signature','wishCredit']){
+    for(const id of ['castle','wizard','wand','magic','hearts','portraitAction','signature','wishCredit']){
       assert(page.includes('id="'+id+'"'),id)
     }
+    assert.doesNotMatch(page,/\bpuppy\b|__PUPPY__|雪纳瑞/i)
     assert(!page.includes('wishSign'))
   }
 })

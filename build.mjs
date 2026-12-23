@@ -6,7 +6,7 @@ const read=file=>fs.readFileSync(file,'utf8')
 const style=(read('app/style.css')+read('app/courtyard.css')).replace('__SIGNFONT__',fs.readFileSync('fonts/signed.woff').toString('base64')).replace('__METAL__',read('demo/noise.txt')).replace('__NOISE__',read('demo/noise.txt')).replace('__FONT__',fs.readFileSync('fonts/package/files/great-vibes-latin-400-normal.woff2').toString('base64'))
 const licenses=[read('node_modules/@fontsource/ma-shan-zheng/LICENSE'),read('fonts/package/LICENSE'),read('node_modules/three/LICENSE'),'QR Code Generator for JavaScript. Copyright (c) 2009 Kazuhiko Arase. MIT License. '+'Permission is hereby'+read('node_modules/three/LICENSE').split('Permission is hereby')[1]].join('\n').replaceAll('--','–')
 const request=(await esbuild.transform(read('app/guest-request.js'),{minify:true,target:'es2018',charset:'utf8'})).code
-const art=['wide','vertical','cat','puppy']
+const art=['wide','vertical','cat']
 const scenePath=name=>'/scenery/'+name+'.webp'
 const sceneTemplate=art.reduce((html,name)=>html.replace('__'+name.toUpperCase()+'__',scenePath(name)),read('app/template.html'))
 const template=sceneTemplate.replace('/*REQUEST*/',()=>request).replace('/*STYLE*/',()=>style).replace('</head>',()=>'<!--\n'+licenses+'\n-->\n</head>')
@@ -30,6 +30,8 @@ await import('./prepare-hands.mjs')
 fs.copyFileSync('headers','public/_headers')
 console.log('HTML size in bytes', Buffer.byteLength(html))
 fs.mkdirSync('public/scenery',{recursive:true})
+// A rebuild can reuse the previous version's output directory.
+fs.rmSync('public/scenery/puppy.webp',{force:true})
 let portable=html
 for(const name of art){
  const file='demo/academy/'+name+'.webp'

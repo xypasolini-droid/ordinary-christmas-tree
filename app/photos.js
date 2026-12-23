@@ -162,7 +162,7 @@ export function setupPhotos({onChange,toast,template,embedded}){
   // Embed both orientations for a standalone, rotating offline album.
   let exportTemplate=template
   if(location.protocol!=='file:'){
-   saveButton.disabled=true;saveButton.textContent='正在装入城堡和小伙伴…'
+   saveButton.disabled=true;saveButton.textContent='正在装入城堡和小猫…'
    try{
     const paths=[...new Set(template.match(/\/scenery\/[a-z]+\.webp/g)||[])]
     await Promise.all(paths.map(async path=>{

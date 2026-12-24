@@ -1,3 +1,5 @@
+import {createKitten} from './kitten.js'
+
 // A single viewpoint drives the 3D fir, the castle and the kitten.
 // The wand is hinged at the raised paw, with a separate trajectory per spell.
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(v,hi))
@@ -5,26 +7,35 @@ export function createCourtyard(tree){
  const find=id=>document.getElementById(id)
  const world=find('world'),castle=find('castle'),cat=find('wizard')
  const wand=find('wand'),canvas=find('magic'),ctx=canvas.getContext('2d')
+ const animateCat=createKitten(cat),pet=find('pet'),music=find('music'),snow=find('snow')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- let width=0,height=0,x=0,z=0,targetX=0,targetZ=0,heading=31,target=31
+ let catLeft=0,catTop=0,width=0,height=0,x=0,z=0,targetX=0,targetZ=0,heading=31,target=31
  let prior=0,aimed=false,prevX,prevY,catSize=0,start=-5000,kind='open',sparks=[]
+ let dancing=0,flurry=0,burst=false
  const waves={
+  pet:[52,-12,72,22],
   heart:[-24,78,-14,38],snow:[44,-8,72,20],wish:[-12,63,4,34],
   open:[-27,76,40,25],close:[78,8,56,29],pinch:[32,86,10,40]
  }
- const colors={heart:'#df9bff',snow:'#bbebff',wish:'#ffdb7e',open:'#ffd37a',close:'#ffbc85',pinch:'#fff4ba'}
+ const colors={pet:'#ffcb73',heart:'#df9bff',snow:'#bbebff',wish:'#ffdb7e',open:'#ffd37a',close:'#ffbc85',pinch:'#fff4ba'}
  function resize(){
   width=world.clientWidth;height=world.clientHeight
   const dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(2300000/(width*height)))
   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr)
   ctx.setTransform(dpr,0,0,dpr,0,0)
-  catSize=cat.offsetWidth
+  catSize=cat.offsetWidth;catLeft=cat.offsetLeft;catTop=cat.offsetTop
   prevX=prevY=undefined
  }
  new ResizeObserver(resize).observe(world);resize()
  function spell(event){
   kind=event;start=performance.now()
   wand.style.color=colors[kind]
+  burst=kind==='pet'||kind==='heart'
+ }
+ pet.onclick=()=>{
+  if(document.body.classList.contains('expanded'))return
+  if(kind==='pet'&&performance.now()-start<780)return
+  spell('pet')
  }
  function glitter(X,Y,n,color,power){
   const u=Math.min(1.55,Math.max(.62,catSize/175))
@@ -38,15 +49,15 @@ export function createCourtyard(tree){
  function tick(time){
   requestAnimationFrame(tick)
   if(document.hidden||time-prior<23)return
+  const modal=!!document.querySelector('dialog[open]')
+  if(modal&&time-prior<80)return
   const dt=Math.min(.075,(time-prior)*.001);prior=time
   const t=(time-start)/1000,active=t<1.02
   const smooth=1-Math.exp(-dt*10)
   x+=(targetX-x)*smooth;z+=(targetZ-z)*smooth
   const factor=reduced.matches?.36:1
   const offset=factor*x*Math.min(width*.032,height*.055)
-  const catOffset=Math.max(offset*1.79,-cat.offsetLeft-catSize*.012)
   castle.style.transform='translate3d('+(-offset*.74)+'px,0,0) scale('+(1.062+z*.012*factor)+')'
-  cat.style.transform='translate3d('+catOffset+'px,0,0) scale('+(1+z*.068*factor)+')'
   tree.view(x*factor,z*factor)
   let aim=target
   if(active){
@@ -57,13 +68,28 @@ export function createCourtyard(tree){
   }else if(!aimed&&!reduced.matches)aim+=Math.sin(time*.00152)*2.5
   heading+=(aim-heading)*(1-Math.exp(-dt*20))
   wand.style.transform='rotate('+heading.toFixed(2)+'deg)'
-  if(!active&&t<1.5)wand.style.color='#ffe5a3'
+  if(!active)wand.style.color='#ffe5a3'
+  dancing+=((music.getAttribute('aria-pressed')==='true'?1:0)-dancing)*smooth
+  flurry+=((snow.getAttribute('aria-pressed')==='true'?1:0)-flurry)*smooth
+  const hand=animateCat(time,t,kind,heading,x,dancing,flurry,catSize,reduced.matches)
+  const scale=1+z*.068*factor,size=catSize*scale
+  const leftEdge=catLeft+catSize*.5+((hand?.edge??0)-.5)*size
+  const catOffset=Math.max(offset*1.79,2-leftEdge)
+  cat.style.transform='translate3d('+catOffset+'px,0,0) scale('+scale+')'
+  const gripX=hand?.x??.855, gripY=hand?.y??.334
+  wand.style.left=(100*gripX).toFixed(3)+'%'
+  wand.style.bottom=(100*(1-gripY)).toFixed(3)+'%'
+  cat.style.setProperty('--shadow',String(1-.64*(hand?.lift||0)))
+  cat.style.setProperty('--hop',(-100*(hand?.hop||0))+'%')
   if(!ctx||!catSize||reduced.matches)return
-  if(document.querySelector('dialog[open]')){prevX=prevY=undefined;return}
+  if(modal){prevX=prevY=undefined;return}
   const angle=heading*Math.PI/180
-  const size=catSize*(1+z*.068*factor)
-  const X=cat.offsetLeft+catOffset+catSize*.5+(.355+.426*Math.sin(angle))*size
-  const Y=cat.offsetTop+catSize-(.666+.426*Math.cos(angle))*size
+  const X=catLeft+catOffset+catSize*.5+(gripX-.5+.426*Math.sin(angle))*size
+  const Y=catTop+catSize-(1-gripY+.426*Math.cos(angle))*size
+  if(burst&&t>.31){
+   burst=false
+   glitter(X,Y,28,colors[kind],178)
+  }
   const travel=prevX!==undefined?Math.hypot(X-prevX,Y-prevY):0
   if(active||travel>.85||Math.random()<.25){
    const n=active?4:1

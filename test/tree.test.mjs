@@ -32,7 +32,7 @@ test('only the two castle views and kitten ship as scene assets',()=>{
 
 test('the wand and effects are available on both sites and in local exports',()=>{
   for(const page of [html,portable,file('public/guest.html').toString()]){
-    for(const id of ['castle','wizard','wand','magic','hearts','portraitAction','signature','wishCredit']){
+    for(const id of ['castle','wizard','pet','wand','magic','hearts','portraitAction','signature','wishCredit']){
       assert(page.includes('id="'+id+'"'),id)
     }
     assert.doesNotMatch(page,/\bpuppy\b|__PUPPY__|雪纳瑞/i)

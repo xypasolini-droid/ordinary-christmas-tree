@@ -12,8 +12,15 @@
 #foreground{transition:opacity .45s;--kit:min(25.5vh,25vw);--floor:calc(var(--bottom) + 9vh)}
 #wizard{position:absolute;transform-origin:50% 100%;will-change:transform;pointer-events:none}
 #wizard{height:var(--kit);width:var(--kit);left:calc(50% - min(36.5vh,32vw) - var(--kit)*.5);bottom:var(--floor)}
-#wizard:before{content:"";position:absolute;left:11%;bottom:-4.5%;height:11%;width:84%;background:radial-gradient(ellipse,#06111fdb,#152544aa 30%,transparent 70%);transform:rotate(-5deg)}
+#wizard:before{opacity:var(--shadow,1);content:"";position:absolute;left:11%;bottom:-4.5%;height:11%;width:84%;background:radial-gradient(ellipse,#06111fdb,#152544aa 30%,transparent 70%);transform:rotate(-5deg)}
 #wizard img{position:relative;display:block;height:100%;width:100%;object-fit:contain;clip-path:polygon(0 0,80% 0,80% 29%,85% 31%,88% 32%,90% 38%,100% 38%,100% 100%,0 100%)}
+#wizard canvas{position:absolute;display:none;left:-20%;top:-30%;width:140%;height:140%;pointer-events:none}
+#wizard.animated canvas{display:block}
+#wizard.animated img{visibility:hidden}
+#wizard:not(.animated) img{transform:translateY(var(--hop,0%))}
+#pet{position:absolute;left:20%;top:5%;width:60%;height:93%;border-radius:42%;pointer-events:auto;touch-action:manipulation;z-index:1}
+#pet:focus-visible{outline:2px dashed #ffe195;outline-offset:3px}
+.expanded #pet,.guest:not(.ready) #pet{visibility:hidden;pointer-events:none}
 #wand{position:absolute;left:85.5%;bottom:66.6%;width:3%;margin-left:-1.5%;height:42.6%;transform-origin:50% 100%;transform:rotate(31deg);color:#ffe5a3;will-change:transform}
 .rod{position:absolute;inset:0;background:linear-gradient(90deg,#402315,#a95f22 26%,#f5cb75 50%,#8e471e 65%,#35190d);clip-path:polygon(36% 0,64% 0,82% 66%,100% 70%,84% 73%,100% 84%,81% 100%,19% 100%,0 84%,16% 73%,0 70%,18% 66%)}
 .rod:after{position:absolute;content:"";inset:67% 0 4%;background:repeating-linear-gradient(165deg,#df9a3f00 0 3px,#ffdc81 4px,#87542c 5px)}
@@ -23,7 +30,7 @@
 @keyframes flicker{from{opacity:.72;transform:translate(-50%,-50%) scale(.75)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .expanded #foreground{opacity:.83}
 /* Photos come to the front when the branches open, including by the paws. */
-.expanded #tree{z-index:1}
+#tree.inFront{z-index:1}
 #magic,#snowfall,#hearts{z-index:2}
 .expanded #castle{filter:brightness(.68)}
 .guest:not(.ready) #foreground,.guest:not(.ready) #magic{visibility:hidden}
@@ -47,7 +54,7 @@ dialog::backdrop,#viewer::backdrop,#wishCard::backdrop{background:#030d2390}
 #viewer .picture[data-motion="done"],#viewer .picture[data-motion="paused"],#viewer .picture[data-motion="playing"]{cursor:pointer}
 @media(max-width:700px),(max-aspect-ratio:4/5){
  #foreground{--kit:min(22vh,35vw);--floor:calc(var(--bottom) + 9vh)}
- #wizard{left:calc(19% - var(--kit)*.5)}
+ #wizard{left:calc(21% - var(--kit)*.5)}
  #tree{top:calc(42px + env(safe-area-inset-top,0px));height:calc(100% - var(--bottom) - 116px - env(safe-area-inset-top,0px))}
  .glow{top:72%}
  #toggle{font-size:12px;gap:8px}

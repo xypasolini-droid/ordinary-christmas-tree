@@ -8,6 +8,12 @@
 
 ![魔法城堡前的圣诞树和举着魔法棒的小猫](docs/tree.jpg)
 
+## 摸摸小猫
+
+轻点树旁的小猫，它会屈膝跳起，挥动魔法棒，撒下一串金色星光。等你靠近时，它会歪头、抖耳朵、甩尾巴。下雪时它抬起爪子，比心时它会跟着紫色爱心雨跳一下。打开音乐，它还会左右摇摆。
+
+在照片展开时，点击会优先选中照片。收起照片就能继续和小猫玩。无需开启摄像头。小猫的立体动作需要 WebGL 2，设备不支持时会显示简化动作。开启系统的减少动态效果偏好时，小猫会安静地留在树旁。
+
 ## 给朋友做一棵树
 
 点「添加照片」，选 1 到 30 张照片，再点「点亮圣诞树」。拖动树身可以旋转，轻点就能展开照片。选「分享」会生成专属链接和二维码，朋友打开就能看。链接可选 1 天、7 天或 30 天有效。
@@ -47,7 +53,7 @@ npm test
 npm run dev
 ```
 
-打开终端显示的本地地址。开发命令会初始化本地 D1 数据库。测试覆盖默认图集、场景资源、比心、魔法棒、视角跟随、卡片出处、扫码入口、独立 HTML 和音乐分段播放。
+打开终端显示的本地地址。开发命令会初始化本地 D1 数据库。测试覆盖默认图集、场景资源、小猫动作、比心、魔法棒、视角跟随、卡片出处、扫码入口、独立 HTML 和音乐分段播放。
 
 运行 `npm run build` 会生成 `public/` 下的网站和独立文件 `portable.html`。第一次构建会下载并校验 MediaPipe 的三个模型。断网构建时，可以提前把 [hand_landmarker.task](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)、[blaze_face_short_range.tflite](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite) 和 [face_landmarker.task](https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task) 放进 `hand-assets/`。打开网页时不会预加载模型。首次使用手势或打开人像照片时，需要联网向本站请求相应的模型和运行时。
 

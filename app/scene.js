@@ -434,7 +434,7 @@ export function createTree(canvas){
 
   // A tilted perspective camera keeps the lowest coils visible through the tree.
   const pitch=.095, tiltSin=sin(pitch), tiltCos=cos(pitch), distance=14.5;
-  let cx,cy,px,py,pz,scale,sa,ca,alpha,phase,kx,kz;
+  let cx,cy,px,py,pz,scale,sa,ca,alpha,phase,kx,kz,front=false;
   function project(x,y,z){
     const x1=(ca*x+sa*z)*kx, z1=(ca*z-sa*x)*kz;
     pz=tiltSin*y+tiltCos*z1;
@@ -580,6 +580,12 @@ export function createTree(canvas){
     }
     progress=clamp(progress+dt*(expand?1:-1)*(rest?10:1.185),0,1);
     alpha=progress*progress*(3-2*progress);
+    // Keep the wizard in front of opaque branches. Let the photos cross
+    // in front once the foliage has faded, even on slower devices.
+    if(front!==(alpha>.69)){
+      front=alpha>.69;
+      canvas.classList.toggle('inFront',front);
+    }
     phase=4*alpha*(1-alpha);
     kx=mix(fit,cloudFit,alpha);kz=mix(1,.77,alpha);
     cx=w*.5+viewX*Math.min(w*.037,h*.065);cy=h*(.488+.012*alpha);
